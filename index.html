@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D手势抽奖系统 | Gesture Lottery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- 粒子星空背景 -->
+  <canvas id="starfield"></canvas>
+
+  <!-- 3D球体容器 -->
+  <div id="lottery-container"></div>
+
+  <!-- 摄像头预览 -->
+  <div id="camera-container">
+    <video id="camera-feed" autoplay playsinline></video>
+    <canvas id="gesture-canvas"></canvas>
+    <div id="gesture-status">
+      <span id="gesture-icon">👋</span>
+      <span id="gesture-text">等待手势...</span>
+    </div>
+  </div>
+
+  <!-- 控制面板 -->
+  <div id="control-panel">
+    <div class="panel-header">
+      <h2>⚙️ 抽奖配置</h2>
+      <button id="toggle-panel" title="收起面板">−</button>
+    </div>
+    <div class="panel-content">
+      <div class="form-group">
+        <label for="prize-name">🏆 奖项名称</label>
+        <input type="text" id="prize-name" value="一等奖" placeholder="输入奖项名称">
+      </div>
+      <div class="form-group">
+        <label for="winner-count">👥 中奖人数</label>
+        <input type="number" id="winner-count" value="1" min="1" max="10">
+      </div>
+      <div class="form-group">
+        <label for="name-list">📋 参与名单 (每行一人)</label>
+        <textarea id="name-list" rows="8" placeholder="张三
+李四
+王五
+..."></textarea>
+      </div>
+      <button id="apply-config" class="btn-primary">应用配置</button>
+      <button id="reset-lottery" class="btn-secondary">重置抽奖</button>
+    </div>
+  </div>
+
+  <!-- 状态提示 -->
+  <div id="status-bar">
+    <div id="lottery-status">准备就绪</div>
+    <div id="instruction">
+      <span class="hand-icon">✋</span> 张开手掌启动旋转
+      <span class="hand-icon">✊</span> 握拳停止并抽取
+    </div>
+  </div>
+
+  <!-- 中奖结果弹窗 -->
+  <div id="winner-modal" class="hidden">
+    <div id="winner-backdrop"></div>
+    <div id="winner-content">
+      <div id="winner-cards"></div>
+      <div id="winner-info">
+        <h1 id="winner-prize">一等奖</h1>
+        <div id="winner-names"></div>
+      </div>
+      <button id="close-winner" class="btn-primary">确认</button>
+    </div>
+  </div>
+
+  <!-- 加载提示 -->
+  <div id="loading-overlay">
+    <div class="loader"></div>
+    <p>正在初始化...</p>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

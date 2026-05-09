@@ -1,0 +1,614 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --neon-cyan: #00f5ff;
+  --neon-pink: #ff00ff;
+  --neon-purple: #bf00ff;
+  --neon-blue: #4d4dff;
+  --bg-dark: #0a0a1a;
+  --bg-card: rgba(20, 20, 40, 0.85);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Noto Sans SC', 'Orbitron', sans-serif;
+  background: var(--bg-dark);
+  color: #fff;
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* 星空背景 */
+#starfield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* 3D容器 */
+#lottery-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* 摄像头预览 */
+#camera-container {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  width: 280px;
+  height: 210px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid var(--neon-cyan);
+  box-shadow: 0 0 30px rgba(0, 245, 255, 0.4);
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+#camera-feed, #gesture-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+#gesture-canvas {
+  pointer-events: none;
+}
+
+#gesture-status {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+#gesture-icon {
+  font-size: 24px;
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+/* 控制面板 */
+#control-panel {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 320px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid rgba(0, 245, 255, 0.3);
+  box-shadow: 0 0 40px rgba(0, 245, 255, 0.2);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  transition: all 0.3s ease;
+}
+
+#control-panel.collapsed .panel-content {
+  display: none;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.panel-header h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#toggle-panel {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--neon-cyan);
+  background: transparent;
+  color: var(--neon-cyan);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+
+#toggle-panel:hover {
+  background: rgba(0, 245, 255, 0.2);
+  box-shadow: 0 0 15px rgba(0, 245, 255, 0.5);
+}
+
+.panel-content {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea {
+  padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  resize: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 15px rgba(0, 245, 255, 0.3);
+}
+
+.form-group textarea {
+  font-family: 'Courier New', monospace;
+}
+
+/* 按钮样式 */
+.btn-primary,
+.btn-secondary {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  color: #fff;
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.4);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(0, 245, 255, 0.6);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.btn-secondary:hover {
+  border-color: var(--neon-pink);
+  color: var(--neon-pink);
+  box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+}
+
+/* 状态栏 */
+#status-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 100;
+}
+
+#lottery-status {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 20px var(--neon-cyan);
+  margin-bottom: 8px;
+}
+
+#instruction {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.hand-icon {
+  display: inline-block;
+  margin: 0 4px;
+  font-size: 18px;
+}
+
+/* 中奖弹窗 */
+#winner-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#winner-modal.hidden {
+  display: none;
+}
+
+#winner-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+}
+
+#winner-content {
+  position: relative;
+  text-align: center;
+  padding: 40px;
+}
+
+#winner-cards {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  margin-bottom: 40px;
+  perspective: 1000px;
+}
+
+.winner-card {
+  width: 200px;
+  height: 280px;
+  background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(191, 0, 255, 0.2));
+  border: 2px solid var(--neon-cyan);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 40px rgba(0, 245, 255, 0.5),
+    0 0 80px rgba(191, 0, 255, 0.3),
+    inset 0 0 40px rgba(0, 245, 255, 0.1);
+  transform-style: preserve-3d;
+  animation: card-entrance 0.8s ease-out forwards;
+}
+
+.winner-card .avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+}
+
+.winner-card .name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes card-entrance {
+  0% {
+    opacity: 0;
+    transform: rotateY(180deg) scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0) scale(1);
+  }
+}
+
+#winner-prize {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 48px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #ffd700, #ffaa00, #ff6600);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 40px rgba(255, 170, 0, 0.5);
+  margin-bottom: 20px;
+  animation: float 2s ease-in-out infinite;
+}
+
+#winner-names {
+  font-size: 24px;
+  color: var(--neon-cyan);
+  margin-bottom: 30px;
+}
+
+#close-winner {
+  font-size: 16px;
+  padding: 14px 40px;
+}
+
+/* 加载遮罩 */
+#loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  z-index: 9999;
+  transition: opacity 0.5s ease;
+}
+
+#loading-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader {
+  width: 60px;
+  height: 60px;
+  border: 3px solid rgba(0, 245, 255, 0.2);
+  border-top-color: var(--neon-cyan);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+#loading-overlay p {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--neon-cyan);
+  font-size: 16px;
+}
+
+/* 名字标签样式 (用于CSS3D) */
+.name-label {
+  padding: 12px 20px;
+  background: linear-gradient(135deg, rgba(0, 245, 255, 0.15), rgba(191, 0, 255, 0.15));
+  border: 1px solid rgba(0, 245, 255, 0.5);
+  border-radius: 25px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 15px rgba(0, 245, 255, 0.3);
+}
+
+.name-label:hover {
+  background: linear-gradient(135deg, rgba(0, 245, 255, 0.3), rgba(191, 0, 255, 0.3));
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 25px rgba(0, 245, 255, 0.6);
+  transform: scale(1.1);
+}
+
+.name-label.winner {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.4), rgba(255, 100, 0, 0.4));
+  border-color: #ffd700;
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+}
+
+/* 球心展示的中奖者样式 */
+.name-label.winner-center {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.6), rgba(255, 100, 0, 0.6));
+  border: 3px solid #ffd700;
+  padding: 20px 40px;
+  font-size: 28px;
+  font-weight: 900;
+  border-radius: 40px;
+  box-shadow:
+    0 0 40px rgba(255, 215, 0, 0.8),
+    0 0 80px rgba(255, 165, 0, 0.6),
+    0 0 120px rgba(255, 100, 0, 0.4),
+    inset 0 0 30px rgba(255, 255, 255, 0.2);
+  text-shadow:
+    0 0 10px rgba(255, 255, 255, 0.8),
+    0 0 20px rgba(255, 215, 0, 0.6);
+  animation: winner-center-glow 1s ease-in-out infinite alternate;
+}
+
+@keyframes winner-center-glow {
+  from {
+    box-shadow:
+      0 0 40px rgba(255, 215, 0, 0.8),
+      0 0 80px rgba(255, 165, 0, 0.6),
+      0 0 120px rgba(255, 100, 0, 0.4),
+      inset 0 0 30px rgba(255, 255, 255, 0.2);
+  }
+  to {
+    box-shadow:
+      0 0 60px rgba(255, 215, 0, 1),
+      0 0 100px rgba(255, 165, 0, 0.8),
+      0 0 150px rgba(255, 100, 0, 0.6),
+      inset 0 0 40px rgba(255, 255, 255, 0.3);
+  }
+}
+
+@keyframes winner-pulse {
+  from {
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+    transform: scale(1);
+  }
+  to {
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.9);
+    transform: scale(1.15);
+  }
+}
+
+/* 聚光灯中奖展示样式 */
+.spotlight-container {
+  display: flex;
+  gap: 60px;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+}
+
+.winner-spotlight-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 聚光灯光束 */
+.spotlight-beam {
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 250px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 215, 0, 0.6) 0%,
+    rgba(255, 215, 0, 0.3) 30%,
+    rgba(255, 215, 0, 0.1) 60%,
+    transparent 100%
+  );
+  clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+/* 光环效果 */
+.winner-halo {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: rgba(255, 215, 0, 0.8);
+  border-right-color: rgba(255, 165, 0, 0.6);
+  border-bottom-color: rgba(255, 100, 0, 0.4);
+  border-left-color: rgba(255, 215, 0, 0.6);
+  box-shadow:
+    0 0 30px rgba(255, 215, 0, 0.3),
+    inset 0 0 30px rgba(255, 215, 0, 0.1);
+  pointer-events: none;
+}
+
+/* 获奖者名字大字展示 */
+.winner-name-display {
+  font-family: 'Noto Sans SC', 'Orbitron', sans-serif;
+  font-size: 56px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow:
+    0 0 20px rgba(255, 215, 0, 0.8),
+    0 0 40px rgba(255, 165, 0, 0.6),
+    0 0 60px rgba(255, 100, 0, 0.4);
+  letter-spacing: 0.1em;
+  z-index: 10;
+  position: relative;
+}
+
+/* 粒子效果 */
+.winner-particles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.winner-particles .particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(135deg, #ffd700, #ff6600);
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  animation: particle-float 2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.15s);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+}
+
+@keyframes particle-float {
+  0%, 100% {
+    transform: translate(-50%, -50%) rotate(calc(var(--i) * 30deg)) translateY(-80px) scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(calc(var(--i) * 30deg)) translateY(-120px) scale(1);
+    opacity: 1;
+  }
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  #control-panel {
+    width: calc(100% - 40px);
+    right: 20px;
+  }
+
+  #camera-container {
+    width: 160px;
+    height: 120px;
+  }
+
+  #winner-cards {
+    flex-wrap: wrap;
+  }
+
+  .winner-card {
+    width: 150px;
+    height: 210px;
+  }
+}

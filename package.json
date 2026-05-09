@@ -1,0 +1,21 @@
+{
+  "name": "gesture-lottery-3d",
+  "version": "1.0.0",
+  "description": "3D手势抽奖系统 - Three.js + MediaPipe Hands",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "three": "^0.161.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.41",
+    "tailwindcss": "^3.4.10"
+  }
+}

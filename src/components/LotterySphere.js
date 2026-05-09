@@ -30,6 +30,7 @@ export class LotterySphere {
 
     this.radius = 400;
     this.animationId = null;
+    this.excludedNames = new Set();
 
     this.init();
   }
@@ -105,6 +106,10 @@ export class LotterySphere {
       element.textContent = name;
       element.dataset.index = index;
 
+      if (this.excludedNames.has(name)) {
+        element.classList.add("excluded");
+      }
+
       const object = new CSS3DObject(element);
       object.position.copy(points[index]);
 
@@ -122,6 +127,30 @@ export class LotterySphere {
       this.sphere.remove(object);
     });
     this.labels = [];
+  }
+
+  /**
+   * 设置需要排除的名字（已中奖者）
+   */
+  setExcludedNames(names) {
+    this.excludedNames = new Set(names);
+    this.labels.forEach(({ element, name }) => {
+      if (this.excludedNames.has(name)) {
+        element.classList.add("excluded");
+      } else {
+        element.classList.remove("excluded");
+      }
+    });
+  }
+
+  /**
+   * 清除排除标记
+   */
+  clearExcludedNames() {
+    this.excludedNames.clear();
+    this.labels.forEach(({ element }) => {
+      element.classList.remove("excluded");
+    });
   }
 
   /**
@@ -169,7 +198,7 @@ export class LotterySphere {
    */
   selectWinners(count) {
     const availableLabels = this.labels.filter(
-      (l) => !l.element.classList.contains("winner"),
+      (l) => !l.element.classList.contains("winner") && !l.element.classList.contains("excluded"),
     );
 
     if (availableLabels.length === 0) return [];
@@ -260,6 +289,7 @@ export class LotterySphere {
     this.labels.forEach(({ element, object, originalPosition }) => {
       element.classList.remove("winner");
       element.classList.remove("winner-center");
+      element.classList.remove("excluded");
 
       // 恢复原始位置
       if (originalPosition) {
@@ -279,6 +309,8 @@ export class LotterySphere {
         duration: 0.3,
       });
     });
+
+    this.excludedNames.clear();
 
     // 重置球体旋转
     gsap.to(this.sphere.rotation, {

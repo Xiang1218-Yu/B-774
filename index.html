@@ -49,6 +49,28 @@
       </div>
       <button id="apply-config" class="btn-primary">应用配置</button>
       <button id="reset-lottery" class="btn-secondary">重置抽奖</button>
+
+      <!-- 多轮抽奖管理 -->
+      <div class="panel-section">
+        <div class="panel-section-header">
+          <h3>🎯 多轮抽奖管理</h3>
+          <button id="add-round-btn" class="btn-small">+ 新增轮次</button>
+        </div>
+        <div id="rounds-progress">
+          <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+          <div id="progress-text" class="progress-text">0 / 0 轮</div>
+        </div>
+        <div id="rounds-list" class="rounds-list"></div>
+        <div id="current-round-indicator" class="current-round-indicator hidden">
+          <span class="indicator-dot"></span>
+          <span id="current-round-text">当前: 第 1 轮</span>
+        </div>
+      </div>
+
+      <button id="start-next-round-btn" class="btn-primary hidden">▶️ 开始下一轮</button>
+      <button id="view-history-btn-panel" class="btn-secondary hidden">📜 查看中奖历史</button>
     </div>
   </div>
 
@@ -70,7 +92,23 @@
         <h1 id="winner-prize">一等奖</h1>
         <div id="winner-names"></div>
       </div>
-      <button id="close-winner" class="btn-primary">确认</button>
+      <div id="winner-buttons" class="winner-buttons">
+        <button id="next-round-btn" class="btn-primary hidden">▶️ 开始下一轮</button>
+        <button id="view-history-btn" class="btn-secondary">📜 查看中奖历史</button>
+        <button id="close-winner" class="btn-secondary">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中奖历史弹窗 -->
+  <div id="history-modal" class="hidden">
+    <div id="history-backdrop"></div>
+    <div id="history-content">
+      <div class="history-header">
+        <h2>📜 中奖历史</h2>
+        <button id="close-history" class="btn-small">✕</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
     </div>
   </div>
 

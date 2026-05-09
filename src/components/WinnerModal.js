@@ -13,6 +13,12 @@ export class WinnerModal {
     this.prizeElement = document.getElementById("winner-prize");
     this.namesElement = document.getElementById("winner-names");
     this.closeButton = document.getElementById("close-winner");
+    this.nextRoundButton = document.getElementById("next-round-btn");
+    this.viewHistoryButton = document.getElementById("view-history-btn");
+    this.buttonContainer = document.getElementById("winner-buttons");
+
+    this.onNextRound = null;
+    this.onViewHistory = null;
 
     this.isOpen = false;
     this.timeline = null;
@@ -23,17 +29,44 @@ export class WinnerModal {
   bindEvents() {
     this.closeButton.addEventListener("click", () => this.hide());
     this.backdrop.addEventListener("click", () => this.hide());
+    if (this.nextRoundButton) {
+      this.nextRoundButton.addEventListener("click", () => {
+        if (this.onNextRound) {
+          this.onNextRound();
+        }
+        this.hide();
+      });
+    }
+    if (this.viewHistoryButton) {
+      this.viewHistoryButton.addEventListener("click", () => {
+        if (this.onViewHistory) {
+          this.onViewHistory();
+        }
+      });
+    }
   }
 
   /**
    * 显示中奖弹窗
    * @param {string} prizeName - 奖项名称
    * @param {Array} winners - 获奖者列表 [{ name: string }]
+   * @param {Object} options - 可选配置 { hasNextRound, onNextRound, onViewHistory }
    */
-  show(prizeName, winners) {
+  show(prizeName, winners, options = {}) {
     if (this.isOpen) return;
 
     this.isOpen = true;
+
+    this.onNextRound = options.onNextRound || null;
+    this.onViewHistory = options.onViewHistory || null;
+
+    if (this.nextRoundButton) {
+      if (options.hasNextRound) {
+        this.nextRoundButton.classList.remove("hidden");
+      } else {
+        this.nextRoundButton.classList.add("hidden");
+      }
+    }
 
     // 设置奖项名称
     this.prizeElement.textContent = prizeName;

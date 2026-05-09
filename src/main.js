@@ -205,7 +205,7 @@ class LotteryApp {
     this.elements.roundsList.querySelectorAll('.round-edit-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation()
-        const roundId = parseInt(btn.dataset.roundId, 10)
+        const roundId = btn.dataset.roundId
         this.editRound(roundId)
       })
     })
@@ -213,7 +213,7 @@ class LotteryApp {
     this.elements.roundsList.querySelectorAll('.round-delete-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation()
-        const roundId = parseInt(btn.dataset.roundId, 10)
+        const roundId = btn.dataset.roundId
         this.deleteRound(roundId)
       })
     })

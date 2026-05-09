@@ -99,6 +99,7 @@ body {
   top: 20px;
   right: 20px;
   width: 320px;
+  max-height: calc(100vh - 40px);
   background: var(--bg-card);
   border-radius: 16px;
   border: 1px solid rgba(0, 245, 255, 0.3);
@@ -106,6 +107,8 @@ body {
   backdrop-filter: blur(10px);
   z-index: 100;
   transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
 }
 
 #control-panel.collapsed .panel-content {
@@ -153,6 +156,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(100vh - 120px);
 }
 
 .form-group {
@@ -687,9 +693,37 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 200px;
+  max-height: 300px;
   overflow-y: auto;
   margin-bottom: 12px;
+  padding-right: 4px;
+}
+
+/* 自定义滚动条 */
+.panel-content::-webkit-scrollbar,
+.rounds-list::-webkit-scrollbar,
+.history-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-content::-webkit-scrollbar-track,
+.rounds-list::-webkit-scrollbar-track,
+.history-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.panel-content::-webkit-scrollbar-thumb,
+.rounds-list::-webkit-scrollbar-thumb,
+.history-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 245, 255, 0.3);
+  border-radius: 3px;
+}
+
+.panel-content::-webkit-scrollbar-thumb:hover,
+.rounds-list::-webkit-scrollbar-thumb:hover,
+.history-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 245, 255, 0.5);
 }
 
 .round-item {

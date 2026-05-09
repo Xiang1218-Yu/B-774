@@ -12,6 +12,14 @@
   <!-- 粒子星空背景 -->
   <canvas id="starfield"></canvas>
 
+  <!-- 中奖结果侧栏（持久展示） -->
+  <div id="winner-sidebar" class="hidden">
+    <div class="winner-sidebar-header">
+      <span>🏆 中奖结果</span>
+    </div>
+    <div id="winner-sidebar-list"></div>
+  </div>
+
   <!-- 3D球体容器 -->
   <div id="lottery-container"></div>
 
@@ -29,7 +37,10 @@
   <div id="control-panel">
     <div class="panel-header">
       <h2>⚙️ 抽奖配置</h2>
-      <button id="toggle-panel" title="收起面板">−</button>
+      <div class="panel-header-actions">
+        <button id="open-management-btn" class="btn-icon" title="多轮管理">📋</button>
+        <button id="toggle-panel" title="收起面板">−</button>
+      </div>
     </div>
     <div class="panel-content">
       <div class="form-group">
@@ -52,6 +63,37 @@
     </div>
   </div>
 
+  <!-- 多轮管理面板 -->
+  <div id="management-panel" class="hidden">
+    <div id="management-backdrop"></div>
+    <div id="management-content">
+      <div class="management-header">
+        <h2>🎯 多轮抽奖管理</h2>
+        <button id="close-management" class="btn-icon">✕</button>
+      </div>
+      <div class="management-body">
+        <div id="round-editor"></div>
+      </div>
+      <div class="management-footer">
+        <button id="start-rounds-btn" class="btn-primary">开始多轮抽奖</button>
+        <button id="reset-rounds-btn" class="btn-secondary">重置所有轮次</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 多轮状态指示栏 -->
+  <div id="round-indicator-bar" class="hidden">
+    <div id="round-indicator-info">
+      <span id="current-round-label">第 1 轮</span>
+      <span id="current-round-prize">一等奖</span>
+    </div>
+    <div id="round-progress-bar-mini">
+      <div id="round-progress-fill-mini"></div>
+    </div>
+    <button id="next-round-btn" class="btn-next-round" disabled>开始下一轮</button>
+    <button id="view-history-btn" class="btn-history">📜 中奖历史</button>
+  </div>
+
   <!-- 状态提示 -->
   <div id="status-bar">
     <div id="lottery-status">准备就绪</div>
@@ -71,6 +113,18 @@
         <div id="winner-names"></div>
       </div>
       <button id="close-winner" class="btn-primary">确认</button>
+    </div>
+  </div>
+
+  <!-- 中奖历史弹窗 -->
+  <div id="history-modal" class="hidden">
+    <div id="history-backdrop"></div>
+    <div id="history-content">
+      <div class="history-header">
+        <h2>📜 中奖历史</h2>
+        <button id="close-history" class="btn-icon">✕</button>
+      </div>
+      <div id="history-list"></div>
     </div>
   </div>
 

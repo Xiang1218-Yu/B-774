@@ -15,7 +15,16 @@
   <!-- 3D球体容器 -->
   <div id="lottery-container"></div>
 
-  <!-- 摄像头预览 -->
+  <!-- 已中奖人员列表 -->
+  <div id="winners-panel">
+    <div class="winners-header">
+      <h3>🏆 已中奖名单</h3>
+      <span id="winners-count" class="winners-count">0 人</span>
+    </div>
+    <div id="winners-list" class="winners-list"></div>
+  </div>
+
+  <!-- 手势控制面板 (Mock 模式) -->
   <div id="camera-container">
     <video id="camera-feed" autoplay playsinline></video>
     <canvas id="gesture-canvas"></canvas>
@@ -95,7 +104,7 @@
   <div id="status-bar">
     <div id="lottery-status">准备就绪</div>
     <div id="instruction">
-      <span class="hand-icon">✋</span> 张开手掌启动旋转
+     <span class="hand-icon">✋</span> 张开手掌启动旋转
       <span class="hand-icon">✊</span> 握拳停止并抽取
     </div>
   </div>

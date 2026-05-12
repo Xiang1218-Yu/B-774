@@ -44,7 +44,9 @@ class LotteryApp {
       historyBackdrop: document.getElementById('history-backdrop'),
       historyList: document.getElementById('history-list'),
       closeHistoryBtn: document.getElementById('close-history'),
-      exportHistoryBtn: document.getElementById('export-history')
+      exportHistoryBtn: document.getElementById('export-history'),
+      winnersList: document.getElementById('winners-list'),
+      winnersCount: document.getElementById('winners-count')
     }
 
     this.init()
@@ -326,6 +328,53 @@ class LotteryApp {
 
     this.elements.nextRoundBtn.disabled = !this.roundManager.canStartNextRound() ||
       currentRound?.status !== 'completed'
+
+    this.updateWinnersList()
+  }
+
+  updateWinnersList() {
+    const history = this.roundManager.getWinnerHistory()
+    const allWinners = []
+
+    history.forEach(entry => {
+      entry.winners.forEach(name => {
+        allWinners.push({
+          name,
+          prizeName: entry.prizeName,
+          roundName: entry.roundName
+        })
+      })
+    })
+
+    this.elements.winnersCount.textContent = `${allWinners.length} 人`
+
+    if (allWinners.length === 0) {
+      this.elements.winnersList.innerHTML = '<div class="winners-empty">暂无中奖人员</div>'
+      return
+    }
+
+    this.elements.winnersList.innerHTML = ''
+    allWinners.forEach(winner => {
+      const item = this.createWinnerItem(winner)
+      this.elements.winnersList.appendChild(item)
+    })
+  }
+
+  createWinnerItem(winner) {
+    const item = document.createElement('div')
+    item.className = 'winner-item'
+
+    const firstChar = winner.name.charAt(0)
+
+    item.innerHTML = `
+      <div class="winner-avatar">${firstChar}</div>
+      <div class="winner-info">
+        <div class="winner-name">${winner.name}</div>
+        <div class="winner-prize">${winner.prizeName}</div>
+      </div>
+    `
+
+    return item
   }
 
   createRoundItem(round, isActive) {
@@ -518,7 +567,7 @@ class LotteryApp {
     this.updateRoundUI()
     this.updateSphereNames()
 
-    this.updateStatus('已重置 - 张开手掌开始抽奖')
+   this.updateStatus('已重置 - 张开手掌开始抽奖')
     this.showToast('全部已重置')
   }
 

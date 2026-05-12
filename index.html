@@ -33,22 +33,61 @@
     </div>
     <div class="panel-content">
       <div class="form-group">
-        <label for="prize-name">🏆 奖项名称</label>
-        <input type="text" id="prize-name" value="一等奖" placeholder="输入奖项名称">
-      </div>
-      <div class="form-group">
-        <label for="winner-count">👥 中奖人数</label>
-        <input type="number" id="winner-count" value="1" min="1" max="10">
-      </div>
-      <div class="form-group">
         <label for="name-list">📋 参与名单 (每行一人)</label>
-        <textarea id="name-list" rows="8" placeholder="张三
+        <textarea id="name-list" rows="5" placeholder="张三
 李四
 王五
 ..."></textarea>
       </div>
-      <button id="apply-config" class="btn-primary">应用配置</button>
-      <button id="reset-lottery" class="btn-secondary">重置抽奖</button>
+
+      <div class="rounds-section">
+        <div class="section-header">
+          <h3>🎯 轮次管理</h3>
+          <button id="add-round" class="btn-small btn-primary">+ 添加轮次</button>
+        </div>
+
+        <div class="rounds-progress">
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="progress-text">
+            <span id="progress-label">0 / 1 轮完成</span>
+          </div>
+        </div>
+
+        <div id="rounds-list" class="rounds-list"></div>
+      </div>
+
+      <div class="panel-actions">
+        <button id="next-round" class="btn-primary" disabled>▶️ 开始下一轮</button>
+        <button id="view-history" class="btn-secondary">📜 中奖历史</button>
+        <button id="apply-config" class="btn-secondary">应用名单</button>
+        <button id="reset-lottery" class="btn-secondary">重置全部</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 当前轮次指示器 -->
+  <div id="round-indicator">
+    <div class="indicator-content">
+      <span id="current-round-badge" class="round-badge">第 1 轮</span>
+      <span id="current-prize" class="prize-name">一等奖</span>
+      <span id="remaining-count" class="remaining-count">剩余 30 人</span>
+    </div>
+  </div>
+
+  <!-- 中奖历史弹窗 -->
+  <div id="history-modal" class="hidden">
+    <div id="history-backdrop"></div>
+    <div id="history-content">
+      <div class="history-header">
+        <h2>📜 中奖历史记录</h2>
+        <button id="close-history" class="close-btn">×</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <div class="history-footer">
+        <button id="export-history" class="btn-secondary">导出记录</button>
+      </div>
     </div>
   </div>
 

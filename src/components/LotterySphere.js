@@ -88,11 +88,13 @@ export class LotterySphere {
   /**
    * 设置参与者名单
    */
-  setNames(names) {
+  setNames(names, excludedNames = []) {
     // 清除现有标签
     this.clearLabels();
 
     this.names = names;
+    this.excludedNames = new Set(excludedNames);
+
     if (names.length === 0) return;
 
     // 计算球面分布点
@@ -105,6 +107,10 @@ export class LotterySphere {
       element.textContent = name;
       element.dataset.index = index;
 
+      if (this.excludedNames.has(name)) {
+        element.classList.add("excluded");
+      }
+
       const object = new CSS3DObject(element);
       object.position.copy(points[index]);
 
@@ -114,6 +120,21 @@ export class LotterySphere {
 
       this.sphere.add(object);
       this.labels.push({ object, element, name, index });
+    });
+  }
+
+  /**
+   * 更新排除的人员列表
+   */
+  updateExcludedNames(excludedNames) {
+    this.excludedNames = new Set(excludedNames);
+
+    this.labels.forEach(({ element, name }) => {
+      if (this.excludedNames.has(name)) {
+        element.classList.add("excluded");
+      } else {
+        element.classList.remove("excluded");
+      }
     });
   }
 
@@ -169,7 +190,8 @@ export class LotterySphere {
    */
   selectWinners(count) {
     const availableLabels = this.labels.filter(
-      (l) => !l.element.classList.contains("winner"),
+      (l) => !l.element.classList.contains("winner") &&
+             !l.element.classList.contains("excluded"),
     );
 
     if (availableLabels.length === 0) return [];

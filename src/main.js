@@ -3,43 +3,48 @@ import { Starfield } from './utils/starfield.js'
 import { GestureDetector } from './utils/gestureDetector.js'
 import { LotterySphere } from './components/LotterySphere.js'
 import { WinnerModal } from './components/WinnerModal.js'
+import { RoundManager } from './utils/RoundManager.js'
 
-/**
- * 3D手势抽奖系统 主控制器
- */
 class LotteryApp {
   constructor() {
-    // 状态
     this.isReady = false
     this.isProcessing = false
-    this.currentState = 'idle' // idle | spinning | selecting
+    this.currentState = 'idle'
 
-    // 配置
     this.config = {
-      prizeName: '一等奖',
-      winnerCount: 1,
       names: this.getDefaultNames()
     }
 
-    // 组件
     this.starfield = null
     this.sphere = null
     this.gestureDetector = null
     this.winnerModal = null
+    this.roundManager = RoundManager.getInstance()
 
-    // DOM 元素
     this.elements = {
       loading: document.getElementById('loading-overlay'),
       status: document.getElementById('lottery-status'),
       gestureIcon: document.getElementById('gesture-icon'),
       gestureText: document.getElementById('gesture-text'),
-      prizeInput: document.getElementById('prize-name'),
-      winnerCountInput: document.getElementById('winner-count'),
       nameListInput: document.getElementById('name-list'),
       applyBtn: document.getElementById('apply-config'),
       resetBtn: document.getElementById('reset-lottery'),
       togglePanelBtn: document.getElementById('toggle-panel'),
-      controlPanel: document.getElementById('control-panel')
+      controlPanel: document.getElementById('control-panel'),
+      roundsList: document.getElementById('rounds-list'),
+      addRoundBtn: document.getElementById('add-round'),
+      nextRoundBtn: document.getElementById('next-round'),
+      viewHistoryBtn: document.getElementById('view-history'),
+      progressFill: document.getElementById('progress-fill'),
+      progressLabel: document.getElementById('progress-label'),
+      currentRoundBadge: document.getElementById('current-round-badge'),
+      currentPrize: document.getElementById('current-prize'),
+      remainingCount: document.getElementById('remaining-count'),
+      historyModal: document.getElementById('history-modal'),
+      historyBackdrop: document.getElementById('history-backdrop'),
+      historyList: document.getElementById('history-list'),
+      closeHistoryBtn: document.getElementById('close-history'),
+      exportHistoryBtn: document.getElementById('export-history')
     }
 
     this.init()
@@ -58,24 +63,24 @@ class LotteryApp {
 
   async init() {
     try {
-      // 初始化星空背景
       this.starfield = new Starfield('starfield')
       this.starfield.start()
 
-      // 初始化3D球体
       this.sphere = new LotterySphere('lottery-container')
-      this.sphere.setNames(this.config.names)
 
-      // 初始化中奖弹窗
       this.winnerModal = new WinnerModal()
 
-      // 初始化配置面板
-      this.initConfigPanel()
+      this.roundManager.init(this.getDefaultNames())
 
-      // 初始化手势识别
+      this.initConfigPanel()
+      this.initRoundControls()
+      this.initHistoryModal()
+
       await this.initGestureDetector()
 
-      // 隐藏加载界面
+      this.updateRoundUI()
+      this.updateSphereNames()
+
       this.hideLoading()
       this.isReady = true
 
@@ -90,7 +95,6 @@ class LotteryApp {
     const video = document.getElementById('camera-feed')
     const canvas = document.getElementById('gesture-canvas')
 
-    // 设置 canvas 尺寸
     canvas.width = 280
     canvas.height = 210
 
@@ -109,22 +113,16 @@ class LotteryApp {
   }
 
   initConfigPanel() {
-    // 填充默认值
-    this.elements.prizeInput.value = this.config.prizeName
-    this.elements.winnerCountInput.value = this.config.winnerCount
     this.elements.nameListInput.value = this.config.names.join('\n')
 
-    // 应用配置
     this.elements.applyBtn.addEventListener('click', () => {
-      this.applyConfig()
+      this.applyNameList()
     })
 
-    // 重置抽奖
     this.elements.resetBtn.addEventListener('click', () => {
-      this.resetLottery()
+      this.resetAll()
     })
 
-    // 折叠面板
     this.elements.togglePanelBtn.addEventListener('click', () => {
       this.elements.controlPanel.classList.toggle('collapsed')
       this.elements.togglePanelBtn.textContent =
@@ -132,9 +130,35 @@ class LotteryApp {
     })
   }
 
-  applyConfig() {
-    const prizeName = this.elements.prizeInput.value.trim()
-    const winnerCount = parseInt(this.elements.winnerCountInput.value, 10)
+  initRoundControls() {
+    this.elements.addRoundBtn.addEventListener('click', () => {
+      this.addNewRound()
+    })
+
+    this.elements.nextRoundBtn.addEventListener('click', () => {
+      this.startNextRound()
+    })
+
+    this.elements.viewHistoryBtn.addEventListener('click', () => {
+      this.showHistoryModal()
+    })
+  }
+
+  initHistoryModal() {
+    this.elements.closeHistoryBtn.addEventListener('click', () => {
+      this.hideHistoryModal()
+    })
+
+    this.elements.historyBackdrop.addEventListener('click', () => {
+      this.hideHistoryModal()
+    })
+
+    this.elements.exportHistoryBtn.addEventListener('click', () => {
+      this.exportHistory()
+    })
+  }
+
+  applyNameList() {
     const nameList = this.elements.nameListInput.value
       .split('\n')
       .map(n => n.trim())
@@ -145,32 +169,205 @@ class LotteryApp {
       return
     }
 
-    if (winnerCount < 1 || winnerCount > nameList.length) {
-      this.showToast(`中奖人数应在 1 - ${nameList.length} 之间`)
-      return
-    }
-
-    this.config.prizeName = prizeName || '一等奖'
-    this.config.winnerCount = winnerCount
     this.config.names = nameList
+    this.roundManager.fullReset(nameList)
 
-    // 更新球体
-    this.sphere.setNames(nameList)
+    this.updateRoundUI()
+    this.updateSphereNames()
 
-    this.showToast('配置已应用')
+    this.showToast('名单已应用，轮次已重置')
     this.updateStatus('准备就绪 - 张开手掌开始抽奖')
   }
 
-  resetLottery() {
+  addNewRound() {
+    const round = this.roundManager.addRound('新奖项', 1)
+    this.updateRoundUI()
+    this.showToast(`已添加 ${round.name}`)
+  }
+
+  editRound(roundId) {
+    const round = this.roundManager.getRoundById(roundId)
+    if (!round || round.status === 'active') {
+      this.showToast('无法编辑当前进行中的轮次')
+      return
+    }
+
+    const modal = this.createRoundEditModal(round)
+    document.body.appendChild(modal)
+  }
+
+  createRoundEditModal(round) {
+    const modal = document.createElement('div')
+    modal.className = 'round-edit-modal'
+
+    modal.innerHTML = `
+      <h3>编辑轮次</h3>
+      <div class="form-group">
+        <label>轮次名称</label>
+        <input type="text" id="edit-round-name" value="${round.name}">
+      </div>
+      <div class="form-group">
+        <label>奖项名称</label>
+        <input type="text" id="edit-prize-name" value="${round.prizeName}">
+      </div>
+      <div class="form-group">
+        <label>中奖人数</label>
+        <input type="number" id="edit-winner-count" value="${round.winnerCount}" min="1">
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-edit" class="btn-secondary">取消</button>
+        <button id="save-edit" class="btn-primary">保存</button>
+      </div>
+    `
+
+    const backdrop = document.createElement('div')
+    backdrop.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1999;
+    `
+
+    backdrop.addEventListener('click', () => {
+      modal.remove()
+      backdrop.remove()
+    })
+
+    modal.querySelector('#cancel-edit').addEventListener('click', () => {
+      modal.remove()
+      backdrop.remove()
+    })
+
+    modal.querySelector('#save-edit').addEventListener('click', () => {
+      const name = modal.querySelector('#edit-round-name').value.trim()
+      const prizeName = modal.querySelector('#edit-prize-name').value.trim()
+      const winnerCount = parseInt(modal.querySelector('#edit-winner-count').value, 10)
+
+      if (name && prizeName && winnerCount > 0) {
+        this.roundManager.updateRound(round.id, {
+          name,
+          prizeName,
+          winnerCount
+        })
+        this.updateRoundUI()
+        this.showToast('轮次已更新')
+      }
+
+      modal.remove()
+      backdrop.remove()
+    })
+
+    document.body.appendChild(backdrop)
+    return modal
+  }
+
+  deleteRound(roundId) {
+    const round = this.roundManager.getRoundById(roundId)
+    if (!round) return
+
+    if (round.status === 'active') {
+      this.showToast('无法删除当前进行中的轮次')
+      return
+    }
+
+    if (this.roundManager.removeRound(roundId)) {
+      this.updateRoundUI()
+      this.showToast('轮次已删除')
+    } else {
+      this.showToast('至少保留一个轮次')
+    }
+  }
+
+  startNextRound() {
     if (this.currentState !== 'idle') {
       this.showToast('请等待当前抽奖结束')
       return
     }
 
+    if (!this.roundManager.canStartNextRound()) {
+      this.showToast('已经是最后一轮')
+      return
+    }
+
     this.sphere.reset()
-    this.sphere.setNames(this.config.names)
-    this.updateStatus('已重置 - 张开手掌开始抽奖')
-    this.showToast('抽奖已重置')
+
+    if (this.roundManager.startNextRound(this.config.names)) {
+      this.updateRoundUI()
+      this.updateSphereNames()
+      this.showToast('已开始下一轮')
+      this.updateStatus('准备就绪 - 张开手掌开始抽奖')
+    }
+  }
+
+  updateRoundUI() {
+    const rounds = this.roundManager.getAllRounds()
+    const currentRound = this.roundManager.getCurrentRound()
+    const progress = this.roundManager.getProgress()
+
+    this.elements.roundsList.innerHTML = ''
+    rounds.forEach(round => {
+      const item = this.createRoundItem(round, round.id === currentRound?.id)
+      this.elements.roundsList.appendChild(item)
+    })
+
+    this.elements.progressFill.style.width = `${progress.percentage}%`
+    this.elements.progressLabel.textContent = `${progress.completed} / ${progress.total} 轮完成`
+
+    if (currentRound) {
+      this.elements.currentRoundBadge.textContent = currentRound.name
+      this.elements.currentPrize.textContent = currentRound.prizeName
+
+      const availableNames = this.roundManager.getAvailableNames(this.config.names)
+      this.elements.remainingCount.textContent = `剩余 ${availableNames.length} 人`
+    }
+
+    this.elements.nextRoundBtn.disabled = !this.roundManager.canStartNextRound() ||
+      currentRound?.status !== 'completed'
+  }
+
+  createRoundItem(round, isActive) {
+    const item = document.createElement('div')
+    item.className = `round-item ${round.status} ${isActive ? 'active' : ''}`
+
+    const statusIcons = {
+      pending: '⏳',
+      active: '🎯',
+      completed: '✅'
+    }
+
+    item.innerHTML = `
+      <div class="round-status-icon">${statusIcons[round.status]}</div>
+      <div class="round-info">
+        <span class="round-name">${round.name}</span>
+        <span class="round-prize">${round.prizeName}</span>
+        <span class="round-count">${round.winnerCount} 人中奖</span>
+      </div>
+      <div class="round-actions">
+        <button class="round-edit-btn" title="编辑">✏️</button>
+        <button class="round-delete-btn" title="删除">🗑️</button>
+      </div>
+    `
+
+    item.querySelector('.round-edit-btn').addEventListener('click', (e) => {
+      e.stopPropagation()
+      this.editRound(round.id)
+    })
+
+    item.querySelector('.round-delete-btn').addEventListener('click', (e) => {
+      e.stopPropagation()
+      this.deleteRound(round.id)
+    })
+
+    return item
+  }
+
+  updateSphereNames() {
+    const availableNames = this.roundManager.getAvailableNames(this.config.names)
+    const excludedNames = Array.from(this.roundManager.allWinners)
+    this.sphere.setNames(this.config.names, excludedNames)
   }
 
   onGestureChange(gesture) {
@@ -198,6 +395,19 @@ class LotteryApp {
   }
 
   startSpinning() {
+    const currentRound = this.roundManager.getCurrentRound()
+    const availableNames = this.roundManager.getAvailableNames(this.config.names)
+
+    if (availableNames.length === 0) {
+      this.showToast('没有可参与抽奖的人员')
+      return
+    }
+
+    if (availableNames.length < currentRound.winnerCount) {
+      this.showToast(`剩余人数不足 ${currentRound.winnerCount} 人`)
+      return
+    }
+
     this.currentState = 'spinning'
     this.sphere.startSpin()
     this.updateStatus('🌀 旋转中... 握拳停止抽奖')
@@ -211,14 +421,19 @@ class LotteryApp {
     this.updateStatus('⏳ 正在抽取...')
 
     try {
-      const winners = await this.sphere.stopAndSelect(this.config.winnerCount)
+      const currentRound = this.roundManager.getCurrentRound()
+      const winners = await this.sphere.stopAndSelect(currentRound.winnerCount)
 
       if (winners.length > 0) {
-        // 延迟显示结果，增加悬念
         await this.delay(500)
 
-        this.winnerModal.show(this.config.prizeName, winners)
+        this.roundManager.recordWinners(winners)
+
+        this.winnerModal.show(currentRound.prizeName, winners)
         this.updateStatus(`🎉 恭喜 ${winners.map(w => w.name).join('、')} 中奖！`)
+
+        this.updateRoundUI()
+        this.sphere.updateExcludedNames(Array.from(this.roundManager.allWinners))
       } else {
         this.updateStatus('没有可抽取的参与者')
       }
@@ -226,6 +441,85 @@ class LotteryApp {
       this.isProcessing = false
       this.currentState = 'idle'
     }
+  }
+
+  showHistoryModal() {
+    const history = this.roundManager.getWinnerHistory()
+    this.elements.historyList.innerHTML = ''
+
+    if (history.length === 0) {
+      this.elements.historyList.innerHTML = '<div class="history-empty">暂无中奖记录</div>'
+    } else {
+      history.reverse().forEach(entry => {
+        const item = document.createElement('div')
+        item.className = 'history-item'
+
+        const time = new Date(entry.timestamp).toLocaleString('zh-CN')
+
+        item.innerHTML = `
+          <div class="history-round">
+            <span class="history-round-name">${entry.roundName}</span>
+            <span class="history-prize">${entry.prizeName}</span>
+          </div>
+          <div class="history-winners">
+            ${entry.winners.map(w => `<span class="history-winner-tag">${w}</span>`).join('')}
+          </div>
+        `
+
+        this.elements.historyList.appendChild(item)
+      })
+    }
+
+    this.elements.historyModal.classList.remove('hidden')
+  }
+
+  hideHistoryModal() {
+    this.elements.historyModal.classList.add('hidden')
+  }
+
+  exportHistory() {
+    const history = this.roundManager.getWinnerHistory()
+    if (history.length === 0) {
+      this.showToast('暂无记录可导出')
+      return
+    }
+
+    let text = '中奖历史记录\n'
+    text += '=' .repeat(40) + '\n\n'
+
+    history.forEach(entry => {
+      const time = new Date(entry.timestamp).toLocaleString('zh-CN')
+      text += `${entry.roundName} - ${entry.prizeName}\n`
+      text += `时间: ${time}\n`
+      text += `中奖者: ${entry.winners.join('、')}\n`
+      text += '-'.repeat(40) + '\n\n'
+    })
+
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `中奖历史_${new Date().toLocaleDateString('zh-CN')}.txt`
+    a.click()
+    URL.revokeObjectURL(url)
+
+    this.showToast('记录已导出')
+  }
+
+  resetAll() {
+    if (this.currentState !== 'idle') {
+      this.showToast('请等待当前抽奖结束')
+      return
+    }
+
+    this.sphere.reset()
+    this.roundManager.fullReset(this.config.names)
+
+    this.updateRoundUI()
+    this.updateSphereNames()
+
+    this.updateStatus('已重置 - 张开手掌开始抽奖')
+    this.showToast('全部已重置')
   }
 
   updateStatus(text) {
@@ -244,7 +538,6 @@ class LotteryApp {
   }
 
   showToast(message) {
-    // 简单的 toast 实现
     const toast = document.createElement('div')
     toast.style.cssText = `
       position: fixed;
@@ -262,7 +555,6 @@ class LotteryApp {
     `
     toast.textContent = message
 
-    // 添加动画样式
     const style = document.createElement('style')
     style.textContent = `
       @keyframes fadeInOut {
@@ -291,7 +583,6 @@ class LotteryApp {
   }
 }
 
-// 启动应用
 document.addEventListener('DOMContentLoaded', () => {
   window.lotteryApp = new LotteryApp()
 })
